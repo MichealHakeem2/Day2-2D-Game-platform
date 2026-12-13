@@ -5,7 +5,7 @@ AssetOrigin:
   productId: 155360
   packageName: Pixel Adventure 1
   packageVersion: 1.0
-  assetPath: Assets/Pixel Adventure 1/Assets/Items/Fruits/Kiwi.png
+  assetPath: Assets/assets/Pixel Adventure 1/Assets/Items/Fruits/Kiwi.png
   uploadId: 332803
 TextureImporter:
   internalIDToNameTable:

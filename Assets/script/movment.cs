@@ -6,6 +6,7 @@ public class PlayerMovement : MonoBehaviour
 {
     public float speed = 5f;
     public float jumpForce = 5f;
+    public float acceleration = 30f;
     public float health = 100f;
 
     private Rigidbody2D rb;
@@ -46,10 +47,21 @@ public class PlayerMovement : MonoBehaviour
     void FixedUpdate()
     {
         Debug.Log(jumpForce);
-        rb.linearVelocity = new Vector2(
-            horizontal * speed,
-            rb.linearVelocity.y
-        );
+
+        // Accelerate towards the target speed instead of forcing it every frame.
+        // When there is no input the velocity is left alone so the floor material
+        // decides how quickly the player slows down (ice slides, mud grips).
+        if (horizontal != 0f)
+        {
+            rb.linearVelocity = new Vector2(
+                Mathf.MoveTowards(
+                    rb.linearVelocity.x,
+                    horizontal * speed,
+                    acceleration * Time.fixedDeltaTime
+                ),
+                rb.linearVelocity.y
+            );
+        }
 
         if (jumpPressed && isGrounded)
         {
