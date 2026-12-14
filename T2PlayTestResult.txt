@@ -1,0 +1,28 @@
+=== T2 PLATFORMER PLAY-MODE TEST ===
+PASS - Pixel Player found in play mode
+PASS - Player components present
+PASS - Main Camera found
+PASS - Animator controller active
+PASS - Starts in Idle state
+PASS - IsGrounded is true at start
+PASS - D moves right (dx 2.46)
+PASS - Animator switches to Run
+PASS - Animator Speed > 0.1 (4.92)
+PASS - Sprite faces right while moving right
+PASS - Camera follows player (distance 1.06)
+PASS - Camera moved with player
+PASS - Player decelerates when input stops (vx 0.00)
+PASS - Animator returns to Idle after stopping
+PASS - Sprite flips to face left
+PASS - A moves left
+PASS - IsGrounded is true before jumping
+PASS - Space applies upward velocity (peak 9.41)
+PASS - IsGrounded is false after jumping
+PASS - Animator plays Jump
+PASS - No second jump in mid-air (vy -1.18 -> -2.55)
+PASS - Animator plays Fall while descending
+PASS - Player lands back on the ground
+PASS - Player returns to a similar height after landing
+PASS - Animator returns to Idle after landing
+Unity errors during test: 0; warnings: 0
+=== RESULT: ALL RUNTIME CHECKS PASSED ===
