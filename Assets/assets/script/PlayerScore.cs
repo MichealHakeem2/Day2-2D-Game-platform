@@ -1,6 +1,5 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 public class PlayerScore : MonoBehaviour
@@ -68,15 +67,7 @@ public class PlayerScore : MonoBehaviour
     void Update()
     {
         if (isDead)
-        {
-            if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
-            {
-                Time.timeScale = 1f;
-                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-            }
-
             return;
-        }
 
         if (transform.position.y < fallLimitY)
             FallInPit();
@@ -238,5 +229,13 @@ public class PlayerScore : MonoBehaviour
             body.linearVelocity = Vector2.zero;
             body.simulated = false;
         }
+
+        StartCoroutine(LoadGameOver());
+    }
+
+    IEnumerator LoadGameOver()
+    {
+        yield return new WaitForSecondsRealtime(1.2f);
+        SceneManager.LoadScene("Assets/Scenes/GameOver.unity");
     }
 }

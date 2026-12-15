@@ -21,10 +21,10 @@ PASS - Ladder zone present
 PASS - Pit zone present
 PASS - Water hazard zone present
 PASS - Idle animation plays while standing still
-PASS - D moves right (dx=1.72)
+PASS - D moves right (dx=1.76)
 PASS - Player faces right while moving right
 PASS - Run animation plays while moving
-PASS - A moves left (dx=-2.94)
+PASS - A moves left (dx=-2.81)
 PASS - Player flips to face left
 PASS - Space jumps from the ground (vy=9.02)
 PASS - Jump only works while grounded (no double jump, vy=6.08)
@@ -50,7 +50,7 @@ PASS - Enemy health and defeat are logged to console
 PASS - Bullets despawn after lifetime/collision (left 0)
 PASS - Ladder zone attaches the player to the ladder
 PASS - Gravity is disabled while climbing
-PASS - W climbs up the ladder (dy=1.68)
+PASS - W climbs up the ladder (dy=1.69)
 PASS - Player stays attached to the ladder while holding position
 PASS - Space jumps off the ladder (vy=10.00)
 PASS - Player can climb to the top of the ladder (y=-1.04)
@@ -91,5 +91,9 @@ PASS - Health reaching 0 kills the player
 PASS - Movement and physics are disabled on Game Over
 PASS - Game Over state is raised
 PASS - Game Over is logged to console
+PASS - Game Over scene loads after the player dies
+PASS - Game Over scene contains the restart screen
+PASS - R on the Game Over scene restarts the gameplay scene
+PASS - Player is back after restart
 Unity errors during test: 0; warnings: 0
 === RESULT: ALL RUNTIME CHECKS PASSED ===

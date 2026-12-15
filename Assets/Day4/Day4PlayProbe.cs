@@ -7,6 +7,7 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.SceneManagement;
 
 #if UNITY_EDITOR
 using UnityEditor;
@@ -732,6 +733,31 @@ public class Day4PlayProbeRunner : MonoBehaviour
         Check(!movement.enabled && !rb.simulated, "Movement and physics are disabled on Game Over");
         Check(score.IsDead, "Game Over state is raised");
         Check(AnyLog("Game Over"), "Game Over is logged to console");
+
+        float sceneWait = 0f;
+        while (SceneManager.GetActiveScene().name != "GameOver" && sceneWait < 5f)
+        {
+            sceneWait += Time.unscaledDeltaTime;
+            yield return null;
+        }
+
+        Check(SceneManager.GetActiveScene().name == "GameOver", "Game Over scene loads after the player dies");
+        GameOverScreen screen = FindFirstObjectByType<GameOverScreen>();
+        Check(screen != null, "Game Over scene contains the restart screen");
+
+        yield return new WaitForSecondsRealtime(0.3f);
+        yield return Press(Key.R);
+
+        float restartWait = 0f;
+        while (SceneManager.GetActiveScene().name == "GameOver" && restartWait < 5f)
+        {
+            restartWait += Time.unscaledDeltaTime;
+            yield return null;
+        }
+
+        yield return new WaitForSecondsRealtime(0.5f);
+        Check(SceneManager.GetActiveScene().name == "test 2d", "R on the Game Over scene restarts the gameplay scene");
+        Check(GameObject.FindGameObjectWithTag("Player") != null, "Player is back after restart");
     }
 
     void Finish()
