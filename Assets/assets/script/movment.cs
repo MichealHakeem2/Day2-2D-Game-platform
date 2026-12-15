@@ -1,49 +1,69 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-/// <summary>
-/// Side-scrolling player: A/D or arrow keys to move, Space (or gamepad south)
-/// to jump. Ground detection uses a small box under the feet so the player can
-/// never jump twice in mid-air. Includes coyote time and a jump input buffer.
-/// </summary>
-[RequireComponent(typeof(Rigidbody2D))]
 public class PlayerMovement : MonoBehaviour
 {
-    [Header("Movement")]
     public float speed = 5f;
     public float jumpForce = 10f;
     public float acceleration = 30f;
     public float deceleration = 40f;
     public float health = 100f;
 
-    [Header("Ground detection")]
     public Transform groundCheck;
     public Vector2 groundCheckSize = new Vector2(0.45f, 0.12f);
 
-    [Header("Jump feel")]
-    public float coyoteTime = 0.1f;
-    public float jumpBufferTime = 0.1f;
+    public float climbSpeed = 3.5f;
 
-    [Header("Camera")]
+    public GameObject bulletPrefab;
+    public float bulletSpeed = 15f;
+    public float fireRate = 0.25f;
+
+    public float minX = -17f;
+    public float maxX = 48.2f;
+
     public Camera cam;
     public Vector2 cameraOffset = new Vector2(0f, 0.6f);
-    [Min(0f)] public float cameraSmoothTime = 0.18f;
+    public float cameraSmoothTime = 0.18f;
+    public float cameraMinX = -17.2f;
+    public float cameraMaxX = 48.6f;
 
-    [Header("Animation")]
     public Animator animator;
 
-    static readonly int SpeedHash = Animator.StringToHash("Speed");
-    static readonly int GroundedHash = Animator.StringToHash("IsGrounded");
-    static readonly int VerticalSpeedHash = Animator.StringToHash("VerticalSpeed");
+    public int ShootCount = 0;
+    public int KnockbackCount = 0;
+    public int LadderAttachCount = 0;
+    public Vector2 LastKnockbackVelocity;
+    public float LastClimbVelocity;
 
     Rigidbody2D rb;
     SpriteRenderer spriteRenderer;
     Vector3 cameraVelocity;
 
     float horizontal;
-    float coyoteCounter;
-    float jumpBufferCounter;
+    float verticalInput;
+    float nextFireTime;
+    float knockbackTimer;
+    float ladderCooldown;
     bool isGrounded;
+    bool onLadder;
+    bool shootQueued;
+    bool jumpQueued;
+    int facing = 1;
+
+    public bool IsOnLadder
+    {
+        get { return onLadder; }
+    }
+
+    public bool IsKnockedBack
+    {
+        get { return knockbackTimer > 0f; }
+    }
+
+    public int Facing
+    {
+        get { return facing; }
+    }
 
     void Awake()
     {
@@ -67,73 +87,224 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        if (ladderCooldown > 0f)
+            ladderCooldown = ladderCooldown - Time.deltaTime;
+
         ReadInput();
-        isGrounded = CheckGrounded();
+
+        if (!IsKnockedBack)
+            HandleShooting();
+
+        isGrounded = !onLadder && CheckGrounded();
         UpdateAnimator();
     }
 
     void FixedUpdate()
     {
-        // Horizontal movement: accelerate toward the target speed, and decelerate
-        // when there is no input. Air control uses the same values.
-        float targetSpeed = horizontal * speed;
-        float rate = Mathf.Abs(targetSpeed) > 0.01f ? acceleration : deceleration;
+        if (knockbackTimer > 0f)
+        {
+            knockbackTimer = knockbackTimer - Time.fixedDeltaTime;
+            return;
+        }
 
-        rb.linearVelocity = new Vector2(
-            Mathf.MoveTowards(rb.linearVelocity.x, targetSpeed, rate * Time.fixedDeltaTime),
-            rb.linearVelocity.y
-        );
+        if (onLadder)
+        {
+            jumpQueued = false;
+            rb.gravityScale = 0f;
+            rb.linearVelocity = new Vector2(horizontal * speed * 0.55f, verticalInput * climbSpeed);
+            LastClimbVelocity = rb.linearVelocity.y;
+            ClampToBounds();
+            return;
+        }
+
+        if (rb.gravityScale != 1f)
+            rb.gravityScale = 1f;
 
         bool grounded = CheckGrounded();
         isGrounded = grounded;
 
-        if (grounded)
-            coyoteCounter = coyoteTime;
-        else
-            coyoteCounter -= Time.fixedDeltaTime;
+        float targetSpeed = horizontal * speed;
+        float rate = deceleration;
 
-        if (jumpBufferCounter > 0f)
-            jumpBufferCounter -= Time.fixedDeltaTime;
+        if (Mathf.Abs(targetSpeed) > 0.01f)
+            rate = acceleration;
 
-        if (jumpBufferCounter > 0f && coyoteCounter > 0f)
+        if (grounded || Mathf.Abs(horizontal) > 0.01f)
+        {
+            float newX = Mathf.MoveTowards(rb.linearVelocity.x, targetSpeed, rate * Time.fixedDeltaTime);
+            rb.linearVelocity = new Vector2(newX, rb.linearVelocity.y);
+        }
+
+        if (jumpQueued && grounded)
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
-            jumpBufferCounter = 0f;
-            coyoteCounter = 0f;
             isGrounded = false;
         }
+
+        jumpQueued = false;
+        ClampToBounds();
+    }
+
+    void ClampToBounds()
+    {
+        Vector3 position = rb.position;
+
+        if (position.x < minX)
+            position.x = minX;
+
+        if (position.x > maxX)
+            position.x = maxX;
+
+        rb.position = position;
     }
 
     void ReadInput()
     {
         horizontal = 0f;
+        verticalInput = 0f;
+        shootQueued = false;
+
+        if (IsKnockedBack)
+            return;
 
         if (Keyboard.current != null)
         {
             if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed)
-                horizontal -= 1f;
+                horizontal = horizontal - 1f;
 
             if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed)
-                horizontal += 1f;
+                horizontal = horizontal + 1f;
 
-            if (Keyboard.current.spaceKey.wasPressedThisFrame)
-                jumpBufferCounter = jumpBufferTime;
+            if (Keyboard.current.wKey.isPressed || Keyboard.current.upArrowKey.isPressed)
+                verticalInput = verticalInput + 1f;
+
+            if (Keyboard.current.sKey.isPressed || Keyboard.current.downArrowKey.isPressed)
+                verticalInput = verticalInput - 1f;
+
+            if (onLadder)
+            {
+                if (Keyboard.current.spaceKey.wasPressedThisFrame)
+                    JumpOffLadder();
+            }
+            else
+            {
+                if (Keyboard.current.spaceKey.wasPressedThisFrame)
+                    jumpQueued = true;
+            }
+
+            if (Keyboard.current.fKey.wasPressedThisFrame || Keyboard.current.jKey.wasPressedThisFrame)
+                shootQueued = true;
         }
 
-        if (Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame)
-            jumpBufferCounter = jumpBufferTime;
+        if (Gamepad.current != null && !onLadder && Gamepad.current.buttonSouth.wasPressedThisFrame)
+            jumpQueued = true;
 
         if (horizontal < 0f)
-            spriteRenderer.flipX = true;
+            SetFacing(-1);
         else if (horizontal > 0f)
-            spriteRenderer.flipX = false;
+            SetFacing(1);
+    }
+
+    void SetFacing(int direction)
+    {
+        facing = 1;
+
+        if (direction < 0)
+            facing = -1;
+
+        if (spriteRenderer != null)
+            spriteRenderer.flipX = facing < 0;
+    }
+
+    void JumpOffLadder()
+    {
+        onLadder = false;
+        ladderCooldown = 0.5f;
+        rb.gravityScale = 1f;
+        rb.linearVelocity = new Vector2(horizontal * speed, jumpForce);
+        jumpQueued = false;
+    }
+
+    public void SetLadder(bool value)
+    {
+        if (value && ladderCooldown > 0f)
+            return;
+
+        if (value == onLadder)
+            return;
+
+        onLadder = value;
+
+        if (onLadder)
+        {
+            jumpQueued = false;
+            rb.gravityScale = 0f;
+            rb.linearVelocity = Vector2.zero;
+            LadderAttachCount = LadderAttachCount + 1;
+        }
+        else
+        {
+            rb.gravityScale = 1f;
+
+            if (rb.linearVelocity.y > 0f)
+                rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0f);
+        }
+    }
+
+    public void ApplyKnockback(Vector2 velocity, float lockTime)
+    {
+        onLadder = false;
+        rb.gravityScale = 1f;
+        knockbackTimer = lockTime;
+
+        if (knockbackTimer < 0.01f)
+            knockbackTimer = 0.01f;
+
+        KnockbackCount = KnockbackCount + 1;
+        LastKnockbackVelocity = velocity;
+        horizontal = 0f;
+        verticalInput = 0f;
+        jumpQueued = false;
+        rb.linearVelocity = velocity;
+    }
+
+    void HandleShooting()
+    {
+        if (!shootQueued || Time.time < nextFireTime)
+            return;
+
+        nextFireTime = Time.time + fireRate;
+
+        if (bulletPrefab == null)
+            return;
+
+        Vector3 spawnPosition = transform.position + new Vector3(facing * 0.5f, 0.05f, 0f);
+        GameObject bullet = Instantiate(bulletPrefab, spawnPosition, Quaternion.identity);
+        Rigidbody2D bulletRb = bullet.GetComponent<Rigidbody2D>();
+
+        if (bulletRb != null)
+            bulletRb.linearVelocity = new Vector2(facing * bulletSpeed, 0f);
+
+        PlayerBullet playerBullet = bullet.GetComponent<PlayerBullet>();
+
+        if (playerBullet != null)
+            playerBullet.SetDirection(new Vector2(facing, 0f));
+
+        Collider2D bulletCollider = bullet.GetComponent<Collider2D>();
+        Collider2D playerCollider = GetComponent<Collider2D>();
+
+        if (bulletCollider != null && playerCollider != null)
+            Physics2D.IgnoreCollision(bulletCollider, playerCollider);
+
+        ShootCount = ShootCount + 1;
     }
 
     bool CheckGrounded()
     {
-        Vector2 center = groundCheck != null
-            ? (Vector2)groundCheck.position
-            : (Vector2)transform.position + new Vector2(0f, -0.5f);
+        Vector2 center = (Vector2)transform.position + new Vector2(0f, -0.5f);
+
+        if (groundCheck != null)
+            center = groundCheck.position;
 
         Collider2D[] hits = Physics2D.OverlapBoxAll(center, groundCheckSize, 0f);
 
@@ -142,7 +313,6 @@ public class PlayerMovement : MonoBehaviour
             if (hit == null || hit.isTrigger)
                 continue;
 
-            // Ignore the player's own colliders.
             if (hit.transform == transform || hit.attachedRigidbody == rb)
                 continue;
 
@@ -157,9 +327,17 @@ public class PlayerMovement : MonoBehaviour
         if (animator == null)
             return;
 
-        animator.SetFloat(SpeedHash, Mathf.Abs(rb.linearVelocity.x));
-        animator.SetBool(GroundedHash, isGrounded);
-        animator.SetFloat(VerticalSpeedHash, rb.linearVelocity.y);
+        if (onLadder)
+        {
+            animator.SetFloat("Speed", 1f);
+            animator.SetBool("IsGrounded", true);
+            animator.SetFloat("VerticalSpeed", 0f);
+            return;
+        }
+
+        animator.SetFloat("Speed", Mathf.Abs(rb.linearVelocity.x));
+        animator.SetBool("IsGrounded", isGrounded);
+        animator.SetFloat("VerticalSpeed", rb.linearVelocity.y);
     }
 
     void LateUpdate()
@@ -173,12 +351,8 @@ public class PlayerMovement : MonoBehaviour
             cam.transform.position.z
         );
 
-        cam.transform.position = Vector3.SmoothDamp(
-            cam.transform.position,
-            target,
-            ref cameraVelocity,
-            cameraSmoothTime
-        );
+        target = ClampCamera(target);
+        cam.transform.position = Vector3.SmoothDamp(cam.transform.position, target, ref cameraVelocity, cameraSmoothTime);
     }
 
     void SnapCameraToPlayer()
@@ -186,10 +360,32 @@ public class PlayerMovement : MonoBehaviour
         if (cam == null)
             return;
 
-        cam.transform.position = new Vector3(
+        Vector3 target = new Vector3(
             transform.position.x + cameraOffset.x,
             transform.position.y + cameraOffset.y,
             cam.transform.position.z
         );
+
+        cam.transform.position = ClampCamera(target);
+    }
+
+    Vector3 ClampCamera(Vector3 target)
+    {
+        if (cam == null)
+            return target;
+
+        float halfHeight = 5f;
+
+        if (cam.orthographic)
+            halfHeight = cam.orthographicSize;
+
+        float halfWidth = halfHeight * Mathf.Max(1f, cam.aspect);
+
+        if (cameraMaxX - cameraMinX <= halfWidth * 2f)
+            target.x = (cameraMinX + cameraMaxX) * 0.5f;
+        else
+            target.x = Mathf.Clamp(target.x, cameraMinX + halfWidth, cameraMaxX - halfWidth);
+
+        return target;
     }
 }

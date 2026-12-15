@@ -1,0 +1,95 @@
+PASS - Player starts with 5/5 health
+PASS - Player has a bullet prefab assigned
+PASS - Main camera is linked to the player movement script
+PASS - Level and camera bounds extended to the new area
+PASS - Animator has at least 4 animations (4)
+PASS - Animator has movement parameters
+PASS - Ground expanded horizontally to x=47
+PASS - Pit gap cut into the ground
+PASS - Five platforms exist at varied heights
+PASS - Original ground tilemap is preserved
+PASS - Hinge Joint 2D bridge present
+PASS - Area Effector 2D fan present
+PASS - Point Effector 2D magnets present (2)
+PASS - Buoyancy Effector 2D water present
+PASS - Sprite Mask is active with masked renderers (1)
+PASS - Bouncy pad uses a bouncy Physics Material 2D
+PASS - Three moving enemies with 3 health present (3)
+PASS - Collectibles + health-restoring pickups present (8 / 2)
+PASS - Spikes present with a single damage component each (4)
+PASS - Ladder zone present
+PASS - Pit zone present
+PASS - Water hazard zone present
+PASS - Idle animation plays while standing still
+PASS - D moves right (dx=1.72)
+PASS - Player faces right while moving right
+PASS - Run animation plays while moving
+PASS - A moves left (dx=-2.94)
+PASS - Player flips to face left
+PASS - Space jumps from the ground (vy=9.02)
+PASS - Jump only works while grounded (no double jump, vy=6.08)
+PASS - Jump and Fall animations play during the jump
+PASS - Camera follows the player to the right (x=11.98)
+PASS - Camera stops at the right camera bound (x=41.92, expected 41.93)
+PASS - Platform E holds the player at height (y=3.52)
+PASS - Collecting an apple adds score (0 -> 1)
+PASS - Collected apple disappears
+PASS - Collection and score are logged to console
+PASS - Platform A holds the player (y=-1.48)
+PASS - Shooting target enemy exists with 3/3 health
+PASS - Player faces left toward the enemy
+PASS - F shoots bullets (3)
+PASS - Bullets fly in the facing direction (left)
+PASS - Bullets damage the enemy (3 -> 2)
+PASS - Enemy is knocked back left, away from the bullet
+PASS - Enemy shows a visible hit reaction (red flash)
+PASS - Enemy is destroyed at 0 health
+PASS - Defeated enemy object is removed
+PASS - Player bullets never hurt the player
+PASS - Enemy health and defeat are logged to console
+PASS - Bullets despawn after lifetime/collision (left 0)
+PASS - Ladder zone attaches the player to the ladder
+PASS - Gravity is disabled while climbing
+PASS - W climbs up the ladder (dy=1.68)
+PASS - Player stays attached to the ladder while holding position
+PASS - Space jumps off the ladder (vy=10.00)
+PASS - Player can climb to the top of the ladder (y=-1.04)
+PASS - Player can step off the ladder onto platform A (x=21.87, y=-1.48)
+PASS - Hinge bridge plank has a Rigidbody2D + limited HingeJoint2D
+PASS - Bridge plank swings on its hinge under the player's weight (tilt 6.00 deg)
+PASS - Bridge plank stays anchored at its hinge pivot
+PASS - Player is supported by the bridge plank over the pit
+PASS - Player walks across the hinged bridge over the pit (x=37.31)
+PASS - Bridge body remains valid
+PASS - Bouncy pad bounces the player upward (vy=4.59)
+PASS - Fan (Area Effector 2D) pushes the player upward (vy=2.39)
+PASS - Pull magnet (Point Effector 2D) pulls the player upward (vy=2.03)
+PASS - Push magnet (Point Effector 2D) pushes the player away (vx=-1.74)
+PASS - Water hazard damages the player (health 5 -> 4)
+PASS - Buoyancy Effector 2D keeps the player afloat (vy=2.77, y=-2.27)
+PASS - Player health is logged to console
+PASS - Secret collectible revealed through the Sprite Mask can be collected (+5)
+PASS - Secret collectible disappears after pickup
+PASS - Platform E holds the player beside the Sprite Mask (y=3.52)
+PASS - A spike hazard exists for the damage test
+PASS - Spikes damage the player (health 4 -> 3)
+PASS - Player is knocked right, away from the spike on the left (vx=8.00)
+PASS - Player gets temporary invincibility after damage
+PASS - Player input is suppressed during knockback
+PASS - Invincibility blocks further damage
+PASS - Invincibility expires after the temporary window
+PASS - Health pickup restores health and disappears (3 -> 5)
+PASS - Healing is logged to console
+PASS - Second patrolling enemy exists
+PASS - Moving enemy contact damages the player (health 5 -> 4)
+PASS - Player is knocked left, away from the enemy on the right (vx=-8.00)
+PASS - Falling into the pit triggers the pit zone
+PASS - Pit fall costs health
+PASS - Pit fall respawns the player near the spawn point (x=-16.60, y=-3.51)
+PASS - Pit respawn is logged to console
+PASS - Health reaching 0 kills the player
+PASS - Movement and physics are disabled on Game Over
+PASS - Game Over state is raised
+PASS - Game Over is logged to console
+Unity errors during test: 0; warnings: 0
+=== RESULT: ALL RUNTIME CHECKS PASSED ===
