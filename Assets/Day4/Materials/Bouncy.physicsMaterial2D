@@ -9,6 +9,6 @@ PhysicsMaterial2D:
   m_Name: Bouncy
   serializedVersion: 2
   friction: 0.2
-  bounciness: 0.9
+  bounciness: 5
   m_FrictionCombine: 3
   m_BounceCombine: 4
