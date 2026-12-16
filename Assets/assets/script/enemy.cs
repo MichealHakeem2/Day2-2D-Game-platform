@@ -271,21 +271,6 @@ public class enemy : MonoBehaviour
         if (playerScore == null)
             return;
 
-        Rigidbody2D playerBody = collision.gameObject.GetComponent<Rigidbody2D>();
-        bool jumpedOnEnemy = false;
-
-        if (playerBody != null && playerBody.linearVelocity.y < -0.5f && collision.transform.position.y > transform.position.y + 0.3f)
-            jumpedOnEnemy = true;
-
-        if (jumpedOnEnemy)
-        {
-            playerScore.AddScore(10);
-            playerBody.linearVelocity = new Vector2(playerBody.linearVelocity.x, 8f);
-            TakeDamage(CurrentHealth, Vector2.up);
-        }
-        else
-        {
-            playerScore.TakeDamage(contactDamage, transform.position);
-        }
+        playerScore.TakeDamage(contactDamage, transform.position);
     }
 }

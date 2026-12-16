@@ -14,10 +14,6 @@ public class PlayerMovement : MonoBehaviour
 
     public float climbSpeed = 3.5f;
 
-    public GameObject bulletPrefab;
-    public float bulletSpeed = 15f;
-    public float fireRate = 0.25f;
-
     public float minX = -17f;
     public float maxX = 48.2f;
 
@@ -29,7 +25,6 @@ public class PlayerMovement : MonoBehaviour
 
     public Animator animator;
 
-    public int ShootCount = 0;
     public int KnockbackCount = 0;
     public int LadderAttachCount = 0;
     public Vector2 LastKnockbackVelocity;
@@ -41,12 +36,10 @@ public class PlayerMovement : MonoBehaviour
 
     float horizontal;
     float verticalInput;
-    float nextFireTime;
     float knockbackTimer;
     float ladderCooldown;
     bool isGrounded;
     bool onLadder;
-    bool shootQueued;
     bool jumpQueued;
     int facing = 1;
 
@@ -91,9 +84,6 @@ public class PlayerMovement : MonoBehaviour
             ladderCooldown = ladderCooldown - Time.deltaTime;
 
         ReadInput();
-
-        if (!IsKnockedBack)
-            HandleShooting();
 
         isGrounded = !onLadder && CheckGrounded();
         UpdateAnimator();
@@ -162,7 +152,6 @@ public class PlayerMovement : MonoBehaviour
     {
         horizontal = 0f;
         verticalInput = 0f;
-        shootQueued = false;
 
         if (IsKnockedBack)
             return;
@@ -191,9 +180,6 @@ public class PlayerMovement : MonoBehaviour
                 if (Keyboard.current.spaceKey.wasPressedThisFrame)
                     jumpQueued = true;
             }
-
-            if (Keyboard.current.fKey.wasPressedThisFrame || Keyboard.current.jKey.wasPressedThisFrame)
-                shootQueued = true;
         }
 
         if (Gamepad.current != null && !onLadder && Gamepad.current.buttonSouth.wasPressedThisFrame)
@@ -266,37 +252,6 @@ public class PlayerMovement : MonoBehaviour
         verticalInput = 0f;
         jumpQueued = false;
         rb.linearVelocity = velocity;
-    }
-
-    void HandleShooting()
-    {
-        if (!shootQueued || Time.time < nextFireTime)
-            return;
-
-        nextFireTime = Time.time + fireRate;
-
-        if (bulletPrefab == null)
-            return;
-
-        Vector3 spawnPosition = transform.position + new Vector3(facing * 0.5f, 0.05f, 0f);
-        GameObject bullet = Instantiate(bulletPrefab, spawnPosition, Quaternion.identity);
-        Rigidbody2D bulletRb = bullet.GetComponent<Rigidbody2D>();
-
-        if (bulletRb != null)
-            bulletRb.linearVelocity = new Vector2(facing * bulletSpeed, 0f);
-
-        PlayerBullet playerBullet = bullet.GetComponent<PlayerBullet>();
-
-        if (playerBullet != null)
-            playerBullet.SetDirection(new Vector2(facing, 0f));
-
-        Collider2D bulletCollider = bullet.GetComponent<Collider2D>();
-        Collider2D playerCollider = GetComponent<Collider2D>();
-
-        if (bulletCollider != null && playerCollider != null)
-            Physics2D.IgnoreCollision(bulletCollider, playerCollider);
-
-        ShootCount = ShootCount + 1;
     }
 
     bool CheckGrounded()
