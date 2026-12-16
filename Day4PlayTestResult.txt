@@ -21,15 +21,15 @@ PASS - Ladder zone present
 PASS - Pit zone present
 PASS - Water hazard zone present
 PASS - Idle animation plays while standing still
-PASS - D moves right (dx=1.76)
+PASS - D moves right (dx=1.80)
 PASS - Player faces right while moving right
 PASS - Run animation plays while moving
-PASS - A moves left (dx=-2.81)
+PASS - A moves left (dx=-2.89)
 PASS - Player flips to face left
 PASS - Space jumps from the ground (vy=9.02)
 PASS - Jump only works while grounded (no double jump, vy=6.08)
 PASS - Jump and Fall animations play during the jump
-PASS - Camera follows the player to the right (x=11.98)
+PASS - Camera follows the player to the right (x=11.99)
 PASS - Camera stops at the right camera bound (x=41.92, expected 41.93)
 PASS - Platform E holds the player at height (y=3.52)
 PASS - Collecting an apple adds score (0 -> 1)

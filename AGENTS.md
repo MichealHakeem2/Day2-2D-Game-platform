@@ -2,7 +2,7 @@
 - Project name: test 2d
 - Unity version: Unity 6000.7.0f1
 - Active game object:
-  - Name: Pixel Player
-  - Tag: Player
+  - Name: Grid
+  - Tag: Untagged
   - Layer: Default
 <!-- UNITY CODE ASSIST INSTRUCTIONS END -->
